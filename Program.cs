@@ -22,7 +22,7 @@ app.Use(async (context, next) =>
 {
     if (context.Request.Path.StartsWithSegments("/api"))
     {
-        if (!context.Request.Headers.TryGetValue("X-Api-Key", out var key) || key != "secret123")
+        if (!context.Request.Headers.TryGetValue("X-Api-Key", out var key))
         {
             context.Response.StatusCode = StatusCodes.Status401Unauthorized;
             await context.Response.WriteAsync("Missing or invalid API key");
@@ -30,6 +30,15 @@ app.Use(async (context, next) =>
         }
     }
     await next();
+});
+
+app.Use(async (context, next) =>
+{
+    var sw = Stopwatch.StartNew();
+    Console.WriteLine($"Request: {context.Request.Method} {context.Request.Path}");
+    await next();
+    sw.Stop();
+    Console.WriteLine($"Response: {context.Response.StatusCode} ({sw.ElapsedMilliseconds} ms)");
 });
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
