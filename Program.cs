@@ -18,19 +18,7 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-app.Use(async (context, next) =>
-{
-    if (context.Request.Path.StartsWithSegments("/api"))
-    {
-        if (!context.Request.Headers.TryGetValue("X-Api-Key", out var key))
-        {
-            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            await context.Response.WriteAsync("Missing or invalid API key");
-            return;
-        }
-    }
-    await next();
-});
+
 
 app.Use(async (context, next) =>
 {
